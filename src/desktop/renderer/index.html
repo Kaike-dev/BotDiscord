@@ -11,136 +11,131 @@
 
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="topbar__identity">
-        <span class="topbar__logo" aria-hidden="true">🏆</span>
-        <div>
-          <h1 class="topbar__title">Torneios</h1>
-          <p class="topbar__subtitle">Mesmos dados do bot do Discord</p>
-        </div>
+    <header class="masthead">
+      <div>
+        <span class="masthead__title">Torneios</span>
+        <span class="masthead__context">Arquivo de dados do bot</span>
       </div>
-      <p class="badge" id="active-badge" hidden></p>
+      <div class="masthead__status">
+        <span class="masthead__status-label">Torneio ativo</span>
+        <span class="masthead__status-value" id="active-value">nenhum</span>
+      </div>
     </header>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-    <main class="layout">
-      <aside class="sidebar" aria-labelledby="tournament-list-heading">
-        <div class="sidebar__header">
-          <h2 class="sidebar__heading" id="tournament-list-heading">
-            Torneios
-          </h2>
-          <button class="button button--ghost button--compact" id="refresh-button" type="button">
+    <div class="body">
+      <nav class="nav" aria-labelledby="nav-label">
+        <div class="nav__header">
+          <span class="nav__label" id="nav-label">Torneios</span>
+          <button class="button button--quiet" id="refresh" type="button">
             Atualizar
           </button>
         </div>
-        <nav class="tournament-list" id="tournament-list" aria-label="Torneios cadastrados"></nav>
-      </aside>
+        <div class="nav__list" id="nav-list"></div>
+      </nav>
 
-      <section class="content" aria-labelledby="content-heading">
-        <div class="content__header">
-          <div>
-            <h2 class="content__heading" id="content-heading">Classificação</h2>
-            <p class="content__meta" id="content-meta"></p>
+      <main class="main">
+        <section class="section" aria-labelledby="standings-title">
+          <div class="section__head">
+            <div>
+              <h1 class="section__title" id="standings-title">Classificação</h1>
+              <p class="section__sub" id="standings-sub"></p>
+            </div>
           </div>
-        </div>
 
-        <div class="alert alert--error" id="error-box" role="alert" hidden></div>
+          <p class="notice notice--error" id="error" role="alert" hidden></p>
+          <p class="notice notice--success" id="feedback" role="status" hidden></p>
 
-        <div class="state" id="state-loading">Carregando torneios…</div>
+          <p class="state" id="state-loading">Carregando torneios.</p>
 
-        <div class="state state--empty" id="state-empty" hidden>
-          <p class="state__title">Nenhum torneio ainda</p>
-          <p class="state__text">
-            Crie o primeiro torneio no painel à direita para começar.
-          </p>
-        </div>
+          <div class="state" id="state-empty" hidden>
+            <p class="state__title">Nenhum torneio cadastrado</p>
+            <p class="state__text">
+              Use o painel Novo torneio para cadastrar o primeiro.
+            </p>
+          </div>
 
-        <div class="table-wrapper" id="table-wrapper" hidden>
-          <table class="standings">
-            <caption class="visually-hidden">
-              Classificação do torneio selecionado
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Pos</th>
-                <th scope="col">Jogador</th>
-                <th scope="col" class="numeric">J</th>
-                <th scope="col" class="numeric">V</th>
-                <th scope="col" class="numeric">E</th>
-                <th scope="col" class="numeric">D</th>
-                <th scope="col" class="numeric">Pts</th>
-                <th scope="col" class="numeric">Win %</th>
-                <th scope="col" class="numeric">Win % ponderada</th>
-              </tr>
-            </thead>
-            <tbody id="standings-body"></tbody>
-          </table>
-        </div>
+          <div class="table-wrap" id="table-wrap" hidden>
+            <table class="standings">
+              <caption id="table-caption">Classificação</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="num">Pos</th>
+                  <th scope="col">Jogador</th>
+                  <th scope="col" class="num">J</th>
+                  <th scope="col" class="num">V</th>
+                  <th scope="col" class="num">E</th>
+                  <th scope="col" class="num">D</th>
+                  <th scope="col" class="num">Pts</th>
+                  <th scope="col" class="num">Aproveitamento</th>
+                  <th scope="col" class="num">Aproveitamento ponderado</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body"></tbody>
+            </table>
+          </div>
 
-        <p class="footnote" id="footnote" hidden></p>
+          <p class="footnote" id="footnote" hidden></p>
+        </section>
 
-        <section class="panel" aria-labelledby="actions-heading">
-          <h2 class="panel__heading" id="actions-heading">Ações</h2>
+        <section class="section" aria-labelledby="ops-title">
+          <div class="section__head">
+            <h2 class="section__title" id="ops-title">Operações</h2>
+          </div>
 
-          <div class="form-grid">
-            <form class="form" id="form-tournament" novalidate>
-              <h3 class="form__title">Novo torneio</h3>
+          <div class="ops">
+            <form class="op" id="form-tournament" novalidate>
+              <h3 class="op__title">Novo torneio</h3>
               <label class="field">
                 <span class="field__label">Nome</span>
-                <input class="field__input" name="name" type="text" maxlength="100" required autocomplete="off"
+                <input class="field__control" name="name" type="text" maxlength="100" required autocomplete="off"
                   placeholder="Copa de Inverno" />
               </label>
               <label class="field">
-                <span class="field__label">Tipo</span>
-                <select class="field__input" name="type" id="type-select" required></select>
+                <span class="field__label">Formato</span>
+                <select class="field__control" name="type" id="type-select" required></select>
               </label>
-              <button class="button button--primary" type="submit">
-                Criar torneio
-              </button>
+              <button class="button" type="submit">Criar torneio</button>
             </form>
 
-            <form class="form" id="form-player" novalidate>
-              <h3 class="form__title">Adicionar jogador</h3>
+            <form class="op" id="form-player" novalidate>
+              <h3 class="op__title">Adicionar jogador</h3>
               <label class="field">
-                <span class="field__label">Nome do jogador</span>
-                <input class="field__input" name="name" type="text" maxlength="100" required autocomplete="off"
+                <span class="field__label">Nome</span>
+                <input class="field__control" name="name" type="text" maxlength="100" required autocomplete="off"
                   placeholder="Ana" />
               </label>
-              <button class="button button--primary" type="submit">
-                Adicionar ao torneio selecionado
-              </button>
+              <p class="op__note">Destino: torneio selecionado.</p>
+              <button class="button" type="submit">Adicionar jogador</button>
             </form>
 
-            <form class="form" id="form-match" novalidate>
-              <h3 class="form__title">Registrar partida</h3>
+            <form class="op" id="form-match" novalidate>
+              <h3 class="op__title">Registrar partida</h3>
               <div class="field-row">
                 <label class="field">
                   <span class="field__label">Jogador 1</span>
-                  <select class="field__input" name="player1" id="player1-select" required></select>
+                  <select class="field__control" name="player1" id="player1-select" required></select>
                 </label>
                 <label class="field">
                   <span class="field__label">Jogador 2</span>
-                  <select class="field__input" name="player2" id="player2-select" required></select>
+                  <select class="field__control" name="player2" id="player2-select" required></select>
                 </label>
               </div>
               <label class="field">
                 <span class="field__label">Resultado</span>
-                <select class="field__input" name="result" id="result-select" required></select>
+                <select class="field__control" name="result" id="result-select" required></select>
               </label>
-              <button class="button button--primary" type="submit">
-                Registrar no torneio selecionado
-              </button>
+              <p class="op__note">Destino: torneio selecionado.</p>
+              <button class="button" type="submit">Registrar partida</button>
             </form>
 
-            <form class="form" id="form-active" novalidate>
-              <h3 class="form__title">Torneio ativo</h3>
-              <p class="form__hint">
-                O torneio ativo é o padrão quando um comando não informa o nome.
+            <form class="op" id="form-active" novalidate>
+              <h3 class="op__title">Torneio ativo</h3>
+              <p class="op__note">
+                O torneio ativo é o destino padrão dos comandos sem nome.
               </p>
               <label class="field">
                 <span class="field__label">Torneio</span>
-                <select class="field__input" name="name" id="active-select" required></select>
+                <select class="field__control" name="name" id="active-select" required></select>
               </label>
               <button class="button button--primary" type="submit">
                 Definir como ativo
@@ -148,8 +143,8 @@
             </form>
           </div>
         </section>
-      </section>
-    </main>
+      </main>
+    </div>
   </div>
 
   <script type="module" src="./renderer.js"></script>
