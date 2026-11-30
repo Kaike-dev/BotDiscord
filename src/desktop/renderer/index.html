@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:"
+    />
+    <title>Torneios</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="topbar__identity">
+          <span class="topbar__logo" aria-hidden="true">🏆</span>
+          <div>
+            <h1 class="topbar__title">Torneios</h1>
+            <p class="topbar__subtitle">Mesmos dados do bot do Discord</p>
+          </div>
+        </div>
+        <p class="badge" id="active-badge" hidden></p>
+      </header>
+
+      <main class="layout">
+        <aside class="sidebar" aria-labelledby="tournament-list-heading">
+          <h2 class="sidebar__heading" id="tournament-list-heading">
+            Torneios
+          </h2>
+          <nav class="tournament-list" id="tournament-list"></nav>
+        </aside>
+
+        <section class="content" aria-labelledby="content-heading">
+          <div class="content__header">
+            <div>
+              <h2 class="content__heading" id="content-heading">
+                Classificação
+              </h2>
+              <p class="content__meta" id="content-meta"></p>
+            </div>
+            <button class="button button--ghost" id="refresh-button" type="button">
+              Atualizar
+            </button>
+          </div>
+
+          <div class="alert alert--error" id="error-box" role="alert" hidden></div>
+
+          <div class="state" id="state-loading">Carregando torneios…</div>
+
+          <div class="state state--empty" id="state-empty" hidden>
+            <p class="state__title">Nenhum torneio ainda</p>
+            <p class="state__text">
+              Crie o primeiro torneio para começar a registrar partidas.
+            </p>
+          </div>
+
+          <div class="table-wrapper" id="table-wrapper" hidden>
+            <table class="standings">
+              <caption class="visually-hidden">
+                Classificação do torneio selecionado
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pos</th>
+                  <th scope="col">Jogador</th>
+                  <th scope="col" class="numeric">J</th>
+                  <th scope="col" class="numeric">V</th>
+                  <th scope="col" class="numeric">E</th>
+                  <th scope="col" class="numeric">D</th>
+                  <th scope="col" class="numeric">Pts</th>
+                  <th scope="col" class="numeric">Win %</th>
+                  <th scope="col" class="numeric">Win % ponderada</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body"></tbody>
+            </table>
+          </div>
+
+          <p class="footnote" id="footnote" hidden></p>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>
