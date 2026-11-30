@@ -5,7 +5,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { store } from "../data/json-store.js";
+import { ERROR_CODES, tournamentService } from "../core/tournaments.js";
 
 export const data = new SlashCommandBuilder()
   .setName("add_player")
@@ -29,42 +29,26 @@ export const data = new SlashCommandBuilder()
       .setRequired(false),
   );
 
+const errorMessages = new Map([
+  [ERROR_CODES.NO_ACTIVE, " Não há torneio ativo nem foi especificado um."],
+  [ERROR_CODES.TOURNAMENT_NOT_FOUND, " Esse torneio não existe."],
+  [ERROR_CODES.DUPLICATE_PLAYER, " Jogador já cadastrado."],
+]);
+
 export async function execute(interaction) {
   const name = interaction.options.getString("nome", true);
-  const requestedTournament = interaction.options.getString("torneio");
-  let active;
-  let error;
+  const tournament = interaction.options.getString("torneio");
 
-  await store.update((state) => {
-    active = requestedTournament || state.active;
-    if (!active) {
-      error = " Não há torneio ativo nem foi especificado um.";
-      return;
-    }
+  const outcome = await tournamentService.addPlayer({ name, tournament });
 
-    if (!Object.hasOwn(state.tournaments, active)) {
-      error = " Esse torneio não existe.";
-      return;
-    }
+  if (!outcome.ok) {
+    const content = errorMessages.get(outcome.code) ?? ` ${outcome.message}`;
 
-    const players = state.tournaments[active].players;
-    if (Object.hasOwn(players, name)) {
-      error = " Jogador já cadastrado.";
-      return;
-    }
-
-    Object.defineProperty(players, name, {
-      value: { wins: 0, losses: 0, draws: 0, played: 0, points: 0 },
-      enumerable: true,
-      configurable: true,
-      writable: true,
-    });
-  });
-
-  if (error) {
-    await interaction.reply({ content: error, flags: MessageFlags.Ephemeral });
+    await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     return;
   }
 
-  await interaction.reply(` Jogador **${name}** adicionado ao torneio **${active}**.`);
+  await interaction.reply(
+    ` Jogador **${name}** adicionado ao torneio **${outcome.tournament}**.`,
+  );
 }

@@ -6,8 +6,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { store } from "../data/json-store.js";
-import { buildStandings } from "../domain/standings.js";
+import { ERROR_CODES, tournamentService } from "../core/tournaments.js";
 import { formatTable } from "../utils/table.js";
 
 export const data = new SlashCommandBuilder()
@@ -24,40 +23,32 @@ export const data = new SlashCommandBuilder()
       .setRequired(false),
   );
 
+const errorMessages = new Map([
+  [
+    ERROR_CODES.NO_ACTIVE,
+    " Não há torneio ativo nem nome especificado.",
+  ],
+  [ERROR_CODES.TOURNAMENT_NOT_FOUND, " Esse torneio não existe."],
+]);
+
 export async function execute(interaction) {
-  const state = await store.load();
-  const requestedTournament = interaction.options.getString("name");
-  const active = requestedTournament || state.active;
+  const tournament = interaction.options.getString("name");
 
-  if (!active) {
-    await interaction.reply({
-      content: " Não há torneio ativo nem nome especificado.",
-      flags: MessageFlags.Ephemeral,
-    });
+  const outcome = await tournamentService.getTable({ tournament });
+
+  if (!outcome.ok) {
+    const content =
+      outcome.code === ERROR_CODES.EMPTY_TOURNAMENT
+        ? ` O torneio **${outcome.tournament}** ainda não tem jogadores.`
+        : (errorMessages.get(outcome.code) ?? ` ${outcome.message}`);
+
+    await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     return;
   }
 
-  if (!Object.hasOwn(state.tournaments, active)) {
-    await interaction.reply({
-      content: " Esse torneio não existe.",
-      flags: MessageFlags.Ephemeral,
-    });
-    return;
-  }
-
-  const players = state.tournaments[active].players;
-  if (Object.keys(players).length === 0) {
-    await interaction.reply({
-      content: ` O torneio **${active}** ainda não tem jogadores.`,
-      flags: MessageFlags.Ephemeral,
-    });
-    return;
-  }
-
-  const standings = buildStandings(players);
   const table = formatTable(
     ["Pos", "Jogador", "J", "V", "E", "D", "Pts", "Win %", "Win % Ponderada"],
-    standings.map((row) => [
+    outcome.standings.map((row) => [
       row.position,
       row.name,
       row.played,
@@ -70,7 +61,7 @@ export async function execute(interaction) {
     ]),
   );
   const codeBlockSafeTable = table.replaceAll("```", "``\u200b`");
-  const message = `**Tabela: ${active}**\n\`\`\`${codeBlockSafeTable}\`\`\``;
+  const message = `**Tabela: ${outcome.tournament}**\n\`\`\`${codeBlockSafeTable}\`\`\``;
 
   if (message.length <= 2_000) {
     await interaction.reply(message);
@@ -78,7 +69,7 @@ export async function execute(interaction) {
   }
 
   const attachment = new AttachmentBuilder(
-    Buffer.from(`Tabela: ${active}\n\n${table}\n`, "utf8"),
+    Buffer.from(`Tabela: ${outcome.tournament}\n\n${table}\n`, "utf8"),
     { name: "tabela.txt" },
   );
   await interaction.reply({
