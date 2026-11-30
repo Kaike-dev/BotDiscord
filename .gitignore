@@ -13,6 +13,10 @@ npm-debug.log*
 # Arquivos temporarios de gravacao atomica dos dados
 /data/.*.tmp
 
+# Interface desktop: logs locais e artefatos de empacotamento
+desktop.log
+release/
+
 # Arquivos de sistema e editores
 .DS_Store
 Thumbs.db

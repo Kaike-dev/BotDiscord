@@ -5,7 +5,12 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { store } from "../data/json-store.js";
+import {
+  ERROR_CODES,
+  TOURNAMENT_TYPE_CHOICES,
+  tournamentService,
+  tournamentTypeLabel,
+} from "../core/tournaments.js";
 
 export const data = new SlashCommandBuilder()
   .setName("new_tournament")
@@ -26,49 +31,30 @@ export const data = new SlashCommandBuilder()
       .setDescription("Tipo do torneio")
       .setRequired(true)
       .addChoices(
-        { name: "Pontos Corridos", value: "pontos_corridos" },
-        { name: "Fase de Grupos", value: "fase_de_grupos" },
-        { name: "Suíço", value: "suico" },
-        { name: "Mata-mata", value: "mata_mata" },
+        ...TOURNAMENT_TYPE_CHOICES.map(({ value, label }) => ({
+          name: label,
+          value,
+        })),
       ),
   );
-
-const typeLabels = new Map([
-  ["pontos_corridos", "Pontos Corridos"],
-  ["fase_de_grupos", "Fase de Grupos"],
-  ["suico", "Suíço"],
-  ["mata_mata", "Mata-mata"],
-]);
 
 export async function execute(interaction) {
   const name = interaction.options.getString("name", true);
   const type = interaction.options.getString("tipo", true);
-  let duplicate = false;
 
-  await store.update((state) => {
-    if (Object.hasOwn(state.tournaments, name)) {
-      duplicate = true;
-      return;
-    }
+  const outcome = await tournamentService.createTournament({ name, type });
 
-    Object.defineProperty(state.tournaments, name, {
-      value: { type, players: {}, matches: [] },
-      enumerable: true,
-      configurable: true,
-      writable: true,
-    });
-    state.active = name;
-  });
+  if (!outcome.ok) {
+    const content =
+      outcome.code === ERROR_CODES.DUPLICATE_TOURNAMENT
+        ? " Já existe um torneio com esse nome."
+        : ` ${outcome.message}`;
 
-  if (duplicate) {
-    await interaction.reply({
-      content: " Já existe um torneio com esse nome.",
-      flags: MessageFlags.Ephemeral,
-    });
+    await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     return;
   }
 
   await interaction.reply(
-    ` Torneio **${name}** criado e definido como ativo (tipo: ${typeLabels.get(type) ?? type}).`,
+    ` Torneio **${name}** criado e definido como ativo (tipo: ${tournamentTypeLabel(outcome.type)}).`,
   );
 }

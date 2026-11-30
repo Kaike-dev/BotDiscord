@@ -13,5 +13,9 @@ npm-debug.log*
 # O estado e montado em tempo de execucao e nunca deve entrar na imagem.
 data
 
+# A interface desktop nao faz parte da imagem do bot.
+src/desktop
+desktop.cjs
+
 README.md
 docker-compose.yml

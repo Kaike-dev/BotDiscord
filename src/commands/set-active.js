@@ -5,7 +5,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { store } from "../data/json-store.js";
+import { ERROR_CODES, tournamentService } from "../core/tournaments.js";
 
 export const data = new SlashCommandBuilder()
   .setName("set_active")
@@ -23,22 +23,16 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction) {
   const name = interaction.options.getString("name", true);
-  let missing = false;
 
-  await store.update((state) => {
-    if (!Object.hasOwn(state.tournaments, name)) {
-      missing = true;
-      return;
-    }
+  const outcome = await tournamentService.setActive({ name });
 
-    state.active = name;
-  });
+  if (!outcome.ok) {
+    const content =
+      outcome.code === ERROR_CODES.TOURNAMENT_NOT_FOUND
+        ? " Não existe torneio com esse nome."
+        : ` ${outcome.message}`;
 
-  if (missing) {
-    await interaction.reply({
-      content: " Não existe torneio com esse nome.",
-      flags: MessageFlags.Ephemeral,
-    });
+    await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     return;
   }
 
