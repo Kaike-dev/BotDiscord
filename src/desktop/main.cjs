@@ -33,6 +33,17 @@ async function createService() {
     return createTournamentService(createJsonStore(resolveDataFile()));
 }
 
+async function loadOptions() {
+    const { MATCH_RESULT_CHOICES, TOURNAMENT_TYPE_CHOICES } = await import(
+        "../core/tournaments.js"
+    );
+
+    return {
+        tournamentTypes: TOURNAMENT_TYPE_CHOICES,
+        matchResults: MATCH_RESULT_CHOICES,
+    };
+}
+
 function createWindow() {
     const window = new BrowserWindow({
         width: 1120,
@@ -62,10 +73,25 @@ function createWindow() {
 }
 
 function registerIpcHandlers(service) {
+    // Os handlers só repassam o pedido ao serviço: validação, código de erro e
+    // mensagem nascem no domínio, nunca duplicados aqui.
     ipcMain.handle("tournaments:list", () => service.listTournaments());
     ipcMain.handle("tournaments:table", (_event, request) =>
         service.getTable(request ?? {}),
     );
+    ipcMain.handle("tournaments:create", (_event, request) =>
+        service.createTournament(request ?? {}),
+    );
+    ipcMain.handle("tournaments:addPlayer", (_event, request) =>
+        service.addPlayer(request ?? {}),
+    );
+    ipcMain.handle("tournaments:recordMatch", (_event, request) =>
+        service.recordMatch(request ?? {}),
+    );
+    ipcMain.handle("tournaments:setActive", (_event, request) =>
+        service.setActive(request ?? {}),
+    );
+    ipcMain.handle("tournaments:options", () => loadOptions());
 }
 
 app.whenReady().then(async () => {

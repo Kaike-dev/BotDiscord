@@ -7,7 +7,9 @@
     --text-muted: #96a0b1;
     --accent: #6c8cff;
     --accent-strong: #8ea6ff;
+    --accent-soft: #1b2440;
     --danger: #ff7a7a;
+    --success: #5fd3a1;
     --radius: 10px;
     color-scheme: dark;
 }
@@ -80,10 +82,25 @@ body {
     padding: 6px 12px;
     border: 1px solid #34406b;
     border-radius: 999px;
-    background: #1b2440;
+    background: var(--accent-soft);
     color: var(--accent-strong);
     font-size: 12px;
     font-weight: 600;
+}
+
+.toast {
+    position: fixed;
+    top: 74px;
+    right: 22px;
+    z-index: 10;
+    max-width: 360px;
+    padding: 10px 14px;
+    border: 1px solid #2f5a47;
+    border-radius: var(--radius);
+    background: #16281f;
+    color: var(--success);
+    font-weight: 600;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 .layout {
@@ -103,8 +120,16 @@ body {
     background: var(--surface);
 }
 
+.sidebar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px 4px;
+}
+
 .sidebar__heading {
-    margin: 0 6px 4px;
+    margin: 0;
     color: var(--text-muted);
     font-size: 11px;
     font-weight: 700;
@@ -120,6 +145,10 @@ body {
 }
 
 .tournament-list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding: 9px 12px;
     border: 1px solid transparent;
     border-radius: 8px;
@@ -129,7 +158,6 @@ body {
     text-align: left;
     cursor: pointer;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
@@ -144,9 +172,18 @@ body {
 
 .tournament-list__item--selected {
     border-color: #34406b;
-    background: #1b2440;
+    background: var(--accent-soft);
     color: var(--accent-strong);
     font-weight: 600;
+}
+
+.tournament-list__marker {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 .content {
@@ -184,6 +221,7 @@ body {
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .button--ghost {
@@ -191,13 +229,33 @@ body {
     color: var(--text);
 }
 
-.button--ghost:hover {
+.button--ghost:hover:not(:disabled) {
     border-color: #3b465b;
+}
+
+.button--primary {
+    border-color: #3d55a8;
+    background: #2b3d7a;
+    color: #ffffff;
+}
+
+.button--primary:hover:not(:disabled) {
+    background: #354a91;
+}
+
+.button--compact {
+    padding: 5px 10px;
+    font-size: 12px;
 }
 
 .button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+}
+
+.button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .alert {
@@ -287,6 +345,91 @@ body {
     margin: 0;
     color: var(--text-muted);
     font-size: 12px;
+}
+
+.panel {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.panel__heading {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.form__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form__hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.field__label {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.field__input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+}
+
+.field__input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.field__input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }
 
 .visually-hidden {
